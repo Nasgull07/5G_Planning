@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Territorial placement experiment</title><style>body{font:16px/1.6 system-ui;margin:32px;color:#182b42}.table{overflow:auto}table{border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #ddd}th{background:#eaf1f8}td{overflow-wrap:anywhere}</style></head><body>
+<h1>Territorial experiment: metropolitan 2 km, surroundings 6 km</h1>
+<p>Balanced mode, weight 500, proportional pool quotas, cross-territory connections and no transfer of quotas between areas.
+Limits follow the RRH’s origin territory: 20 µs and 60 µs respectively,
+using 10 µs/km. Area numbering follows increasing KML polygon size.</p>
+<p>Successful runs preserve all RRHs and satisfy the distance/RTT limits. Failed runs export no current placement;
+uncovered counts describe the failed greedy search and do not prove mathematical infeasibility. A timeout is not a coverage conclusion.
+Any pre-existing case files are linked only if the current run succeeds and passes validation.</p>
+<div class="table"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>K</th>
+      <th>Status</th>
+      <th>RRHs served</th>
+      <th>Uncovered metro (failed search)</th>
+      <th>Uncovered surroundings (failed search)</th>
+      <th>Count CV</th>
+      <th>Mean RTT [µs]</th>
+      <th>Maximum metro RTT [µs]</th>
+      <th>Maximum surroundings RTT [µs]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>30</td>
+      <td>complete</td>
+      <td>500</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0.120</td>
+      <td>18.190</td>
+      <td>19.886</td>
+      <td>59.531</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>complete</td>
+      <td>500</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0.117</td>
+      <td>16.579</td>
+      <td>19.690</td>
+      <td>59.333</td>
+    </tr>
+    <tr>
+      <td>40</td>
+      <td>complete</td>
+      <td>500</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0.051</td>
+      <td>14.780</td>
+      <td>19.977</td>
+      <td>59.422</td>
+    </tr>
+  </tbody>
+</table></div><h2>Diagnostics</h2><div class="table"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>k</th>
+      <th>status</th>
+      <th>diagnostic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>30</td>
+      <td>complete</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>complete</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>40</td>
+      <td>complete</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>Maps and logs</h2><ul><li><a href="k30_execution.log">K=30: execution log</a></li><li><a href="BBU-pool-allocation_k30_zoned_balanced/rrh_bbu_k30_s100_zoned_balanced_kmedian_assignments_map.html">K=30: assignment map</a></li><li><a href="k35_execution.log">K=35: execution log</a></li><li><a href="BBU-pool-allocation_k35_zoned_balanced/rrh_bbu_k35_s100_zoned_balanced_kmedian_assignments_map.html">K=35: assignment map</a></li><li><a href="k40_execution.log">K=40: execution log</a></li><li><a href="BBU-pool-allocation_k40_zoned_balanced/rrh_bbu_k40_s100_zoned_balanced_kmedian_assignments_map.html">K=40: assignment map</a></li></ul><p><a href="metro2km_surroundings6km_summary.csv">Summary CSV</a></p>
+<h2>Reproducibility</h2><p>Generated 2026-11-24 11:47 UTC. Each log records the command. Input and script fingerprints:</p><div class="table"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>file</th>
+      <th>sha256</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>/home/ariel/projects/5gplan/5G_Planning/data/processed/scenario_sites.csv</td>
+      <td>8297541eb19572f82cfd588bb2b4389296a92459939a275995a910e18a7f8c37</td>
+    </tr>
+    <tr>
+      <td>/home/ariel/projects/5gplan/5G_Planning/data/input/separated_area.kml</td>
+      <td>00ebab9bed6a9e5efc9d81cb8332fde8fe73bf3b4a80db05b9c3bef36c435318</td>
+    </tr>
+    <tr>
+      <td>/home/ariel/projects/5gplan/5G_Planning/test2/bbu_initial_assignment_kmedian.py</td>
+      <td>c5adf472877d5f5a9caf74f28b0cef7a28530d46fb001fec1d3db22f29834714</td>
+    </tr>
+  </tbody>
+</table></div></body></html>

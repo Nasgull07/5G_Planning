@@ -1,0 +1,31 @@
+rrh_id,site_id,operator,technology,latitude,longitude,is_synthetic,territory_id,territory_name,bbu_pool,num_assigned_rrhs,num_nearest_rrhs,num_cross_territory_rrhs
+RRH_027,133076,"VODAFONE ESPAÑA, S.A.U.",4G,41.34161,2.127583,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_01,17,14,0
+RRH_048,0805256,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.3573,2.133242,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_02,17,13,0
+RRH_054,0802515,"ORANGE ESPAGNE, S.A.U.",5G,41.361366,2.077428,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_03,17,20,0
+RRH_070,070958,"VODAFONE ESPAÑA, S.A.U.",4G,41.369534,2.117442,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_04,17,18,0
+RRH_085,0801714,"TELEFONICA MOVILES ESPAÑA, S.A.U.",4G,41.374424,2.148844,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_05,17,19,0
+RRH_112,0807983,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.380646,2.177483,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_06,17,18,0
+RRH_149,0801850,"TELEFONICA MOVILES ESPAÑA, S.A.U.",4G,41.38773,2.173431,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_07,17,18,0
+RRH_156,CATR3382A,"ORANGE ESPAGNE, S.A.U.",5G,41.389179,2.140083,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_08,17,18,0
+RRH_159,0801694,"ORANGE ESPAGNE, S.A.U.",5G,41.389847,2.122289,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_09,17,16,0
+RRH_179,0808971,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.394356,2.161272,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_10,17,17,0
+RRH_210,0806331,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.402817,2.202925,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_11,17,20,0
+RRH_238,0808127,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.412155,2.139703,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_12,17,21,1
+RRH_250,64330,"ORANGE ESPAGNE, S.A.U.",4G,41.419594,2.175208,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_13,17,17,0
+RRH_275,0802482,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.428093,2.210319,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_14,17,15,0
+RRH_308,CATR2845A,"ORANGE ESPAGNE, S.A.U.",5G,41.445065,2.216692,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_15,17,18,2
+RRH_311,CATB0426P,"ORANGE ESPAGNE, S.A.U.",5G,41.445534,2.174783,False,0,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",BBU_16,17,15,9
+RRH_008,0801047,"TELEFONICA MOVILES ESPAÑA, S.A.U.",4G,41.304417,2.082611,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_17,15,11,0
+RRH_009,140636,"ORANGE ESPAGNE, S.A.U.",5G,41.307281,1.996814,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_18,16,14,0
+RRH_154,0806345,"TELEFONICA MOVILES ESPAÑA, S.A.U.",4G,41.388683,2.049267,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_19,16,13,0
+RRH_241,0802965,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.413933,1.926075,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_20,16,14,0
+RRH_243,10060,"VODAFONE ESPAÑA, S.A.U.",4G,41.414276,2.016111,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_21,16,16,0
+RRH_306,134113,"VODAFONE ESPAÑA, S.A.U.",4G,41.443298,1.849117,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_22,16,16,0
+RRH_349,073493,"ORANGE ESPAGNE, S.A.U.",5G,41.491039,2.031342,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_23,17,19,0
+RRH_369,0805808,"TELEFONICA MOVILES ESPAÑA, S.A.U.",4G,41.511749,2.106583,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_24,17,26,0
+RRH_392,0808412,"TELEFONICA MOVILES ESPAÑA, S.A.U.",5G,41.56461,2.012167,False,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_25,17,20,0
+RRH_SYN_017,SYN_RRH_00003,SYNTHETIC,5G,41.33984123,2.00321196,True,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_26,16,14,0
+RRH_SYN_023,SYN_RRH_00021,SYNTHETIC,5G,41.35596814,1.87793672,True,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_27,15,12,0
+RRH_SYN_065,SYN_RRH_00018,SYNTHETIC,4G,41.45782705,2.09000863,True,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_28,17,15,0
+RRH_SYN_078,SYN_RRH_00092,SYNTHETIC,4G,41.49524359,1.91840229,True,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_29,17,19,0
+RRH_SYN_095,SYN_RRH_00007,SYNTHETIC,5G,41.55915413,2.05084279,True,1,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",BBU_30,17,14,0

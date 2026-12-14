@@ -1,0 +1,4 @@
+k,balance_weight,status,exit_code,rrh_count,served_rrhs,uncovered_metropolitan_search,uncovered_surroundings_search,metropolitan_pool_quota,surroundings_pool_quota,min_rrhs_per_pool,max_rrhs_per_pool,count_cv,mean_rtt_us,max_metropolitan_rtt_us,max_surroundings_rtt_us,map_filename,diagnostic,elapsed_seconds
+30,500.0,complete,0,500,500,0,0,16,14,10,22,0.2176235281397671,17.810440564613653,19.82497839726256,49.98274901647228,rrh_bbu_k30_s100_zoned_balanced_kmedian_assignments_map.html,,2.92
+35,500.0,complete,0,500,500,0,0,18,17,10,23,0.17111399708965952,16.076828893604272,19.977393333294156,49.88454926366543,rrh_bbu_k35_s100_zoned_balanced_kmedian_assignments_map.html,,3.13
+40,500.0,complete,0,500,500,0,0,21,19,9,14,0.09959919678390985,14.677528430150238,19.977393333294156,49.69591156830002,rrh_bbu_k40_s100_zoned_balanced_kmedian_assignments_map.html,,3.41

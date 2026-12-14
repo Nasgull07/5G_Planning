@@ -1,0 +1,4 @@
+k,balance_weight,status,exit_code,rrh_count,served_rrhs,uncovered_metropolitan_search,uncovered_surroundings_search,metropolitan_pool_quota,surroundings_pool_quota,min_rrhs_per_pool,max_rrhs_per_pool,count_cv,mean_rtt_us,max_metropolitan_rtt_us,max_surroundings_rtt_us,map_filename,diagnostic,elapsed_seconds
+30,500.0,failed,2,500,,0,3,16,14,,,,,,,,"No feasible placement found for K=30 (quotas [16, 14]) under the per-territory distance limits. Uncovered RRHs -> Area 1: 0, Area 2: 3. Increase K, relax area max distances, or pass --allow_feasibility_rebalance.",1.37
+35,500.0,complete,0,500,500.0,0,0,18,17,10.0,18.0,0.14737706741552434,15.55558172772881,17.903459780162034,49.433396135998,rrh_bbu_k35_s100_zoned_balanced_kmedian_assignments_map.html,,3.24
+40,500.0,complete,0,500,500.0,0,0,21,19,10.0,14.0,0.11454256850621082,14.651088847173058,17.952627390429875,49.46312071564323,rrh_bbu_k40_s100_zoned_balanced_kmedian_assignments_map.html,,3.41

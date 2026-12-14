@@ -1,0 +1,38 @@
+Command: /usr/bin/python3 -u /home/ariel/projects/5gplan/5G_Planning/test2/bbu_initial_assignment_kmedian.py -k 35 --input_path /home/ariel/projects/5gplan/5G_Planning/data/processed/scenario_sites.csv --kml_path /home/ariel/projects/5gplan/5G_Planning/data/input/separated_area.kml --assignment_mode balanced --balance_weight 500 --area1_max_distance_km 1.9 --area2_max_distance_km 5 --output_dir /home/ariel/projects/5gplan/5G_Planning/test2/output/metro1p9km_surroundings5km/.k35-3a38490s
+
+
+============================================================
+ JOINT ZONED & LOAD-BALANCED K-MEDIAN OPTIMIZATION
+============================================================
+Input CSV:                 /home/ariel/projects/5gplan/5G_Planning/data/processed/scenario_sites.csv
+Input KML:                 /home/ariel/projects/5gplan/5G_Planning/data/input/separated_area.kml
+Assignment mode:           BALANCED (balance_weight=500)
+Total RRHs:                500 (Real: 400, Synth: 100)
+Ideal target load:         14.29 RRHs / BBU pool
+
+TERRITORIAL DISTRIBUTION, CONSTRAINTS & PROPORTIONAL BBU ALLOCATION:
+ - Area 1 [Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)] ( 123.5 km²) | Limit: 1.9 km (19 us) | RRHs:  260 ( 52.0%) -> BBU Pools: 18 ( 51.4%)
+ - Area 2 [Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)] ( 776.4 km²) | Limit: 5 km (50 us) | RRHs:  240 ( 48.0%) -> BBU Pools: 17 ( 48.6%)
+
+GLOBAL PERFORMANCE METRICS:
+ - Total distance sum (sum d): 804.206 km
+ - Average distance (avg d):   1.608 km (nearest at these sites: 1.436 km)
+ - Maximum distance (max d):   4.998 km
+ - Reassigned for balance:     82 RRHs
+ - Cross-territory RRH links:  19 RRHs
+
+LOAD BALANCE COMPARISON (RRHs PER BBU POOL):
+ - Nearest-only at these sites -> Min:  8 | Avg: 14.29 | Max: 28 | StdDev:  4.40
+ - Joint balanced (balanced)  -> Min: 10 | Avg: 14.29 | Max: 23 | StdDev:  2.80
+
+RRHs PER BBU POOL BY TERRITORY:
+                                                            bbu_pools  nearest_min  nearest_max  nearest_stddev  balanced_min  balanced_avg  balanced_max  balanced_stddev
+territory_name                                                                                                                                                            
+Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)         17            8           28            5.20            10         13.35            23             3.46
+Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)                18           10           20            3.01            11         15.17            16             1.38
+
+EXPORTED FILES:
+ - /home/ariel/projects/5gplan/5G_Planning/test2/output/metro1p9km_surroundings5km/.k35-3a38490s/rrh_bbu_k35_s100_zoned_balanced_kmedian_assignments.csv
+ - /home/ariel/projects/5gplan/5G_Planning/test2/output/metro1p9km_surroundings5km/.k35-3a38490s/bbu_pool_k35_s100_zoned_balanced_kmedian_locations.csv
+ - /home/ariel/projects/5gplan/5G_Planning/test2/output/metro1p9km_surroundings5km/.k35-3a38490s/territory_load_summary_k35_s100_zoned_balanced_kmedian.csv
+ - /home/ariel/projects/5gplan/5G_Planning/test2/output/metro1p9km_surroundings5km/.k35-3a38490s/rrh_bbu_k35_s100_zoned_balanced_kmedian_assignments_map.html

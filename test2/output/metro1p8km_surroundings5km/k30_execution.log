@@ -1,0 +1,30 @@
+Command: /usr/bin/python3 -u /home/ariel/projects/5gplan/5G_Planning/test2/bbu_initial_assignment_kmedian.py -k 30 --input_path /home/ariel/projects/5gplan/5G_Planning/data/processed/scenario_sites.csv --kml_path /home/ariel/projects/5gplan/5G_Planning/data/input/separated_area.kml --assignment_mode balanced --balance_weight 500 --area1_max_distance_km 1.8 --area2_max_distance_km 5 --output_dir /home/ariel/projects/5gplan/5G_Planning/test2/output/metro1p8km_surroundings5km/.k30-r4orm50x
+
+
+============================================================
+ JOINT ZONED & LOAD-BALANCED K-MEDIAN OPTIMIZATION
+============================================================
+Input CSV:                 /home/ariel/projects/5gplan/5G_Planning/data/processed/scenario_sites.csv
+Input KML:                 /home/ariel/projects/5gplan/5G_Planning/data/input/separated_area.kml
+Assignment mode:           BALANCED (balance_weight=500)
+Total RRHs:                500 (Real: 400, Synth: 100)
+Ideal target load:         16.67 RRHs / BBU pool
+
+TERRITORIAL DISTRIBUTION, CONSTRAINTS & PROPORTIONAL BBU ALLOCATION:
+ - Area 1 [Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)] ( 123.5 km²) | Limit: 1.8 km (18 us) | RRHs:  260 ( 52.0%) -> BBU Pools: 16 ( 53.3%)
+ - Area 2 [Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)] ( 776.4 km²) | Limit: 5 km (50 us) | RRHs:  240 ( 48.0%) -> BBU Pools: 14 ( 46.7%)
+usage: bbu_initial_assignment_kmedian.py [-h] [-k K_POOLS]
+                                         [--assignment_mode {balanced,nearest}]
+                                         [--balance_weight BALANCE_WEIGHT]
+                                         [--max_extra_distance_km MAX_EXTRA_DISTANCE_KM]
+                                         [--max_distance_km MAX_DISTANCE_KM]
+                                         [--max_latency_us MAX_LATENCY_US]
+                                         [--area1_max_distance_km AREA1_MAX_DISTANCE_KM]
+                                         [--area2_max_distance_km AREA2_MAX_DISTANCE_KM]
+                                         [--area1_max_latency_us AREA1_MAX_LATENCY_US]
+                                         [--area2_max_latency_us AREA2_MAX_LATENCY_US]
+                                         [--input_path INPUT_PATH]
+                                         [--kml_path KML_PATH]
+                                         [--allow_feasibility_rebalance]
+                                         [--output_dir OUTPUT_DIR]
+bbu_initial_assignment_kmedian.py: error: No feasible placement found for K=30 (quotas [16, 14]) under the per-territory distance limits. Uncovered RRHs -> Area 1: 0, Area 2: 3. Increase K, relax area max distances, or pass --allow_feasibility_rebalance.
