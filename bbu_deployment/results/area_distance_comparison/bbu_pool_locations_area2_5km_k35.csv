@@ -1,0 +1,36 @@
+﻿bbu_pool,bbu_area_id,bbu_area,site_id,latitude,longitude,easting_m,northing_m,assigned_rrh_count
+BBU_01,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.35664646,2.06887224,422113.92136223544,4578767.618418039,19
+BBU_02,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.37385792,2.122571,426625.0495961603,4580631.558584363,14
+BBU_03,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.389397,2.142775,428331.6880334543,4582339.776835652,17
+BBU_04,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.36145,2.107367,425339.4185880547,4579267.034305706,11
+BBU_05,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.442665,2.200114,433180.17610001005,4588207.693358275,12
+BBU_06,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.381096,2.174567,430980.9047557177,4581392.405626617,30
+BBU_07,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.396305,2.162556,429992.90650114045,4583090.521308172,20
+BBU_08,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.424217,2.135706,427779.24961970723,4586211.327916318,12
+BBU_09,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.389847,2.122289,426619.444750716,4582406.8816533955,12
+BBU_10,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.374424,2.148844,428822.7659181445,4580672.495837479,17
+BBU_11,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.405087,2.135186,427714.5908438743,4584087.9661521735,17
+BBU_12,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.416096,2.213558,434276.4603508713,4585247.735702017,12
+BBU_13,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.356068,2.131853,427381.48622339364,4578648.738002731,12
+BBU_14,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.336498,2.138181,427889.22407404095,4576470.839074399,7
+BBU_15,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.438709,2.217389,434619.3130939804,4587755.309583799,16
+BBU_16,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.419594,2.175208,431075.1935822861,4585665.893060694,17
+BBU_17,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.445534,2.174783,431067.1268412218,4588546.072242457,14
+BBU_18,1,"Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)",,41.397057,2.201689,433265.07151793584,4583143.125419157,17
+BBU_19,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.54461999,2.09655747,424647.58159531676,4599611.928534136,14
+BBU_20,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.39269167,1.85996309,404691.65666652506,4582978.058617214,6
+BBU_21,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.3232759,2.11156148,425646.83990189,4575025.424771315,8
+BBU_22,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.35596814,1.87793672,406141.51542898966,4578881.416093732,8
+BBU_23,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.30183151,2.06232795,421500.7303343748,4572688.083450096,12
+BBU_24,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.30249519,1.96903247,413691.0647454726,4572850.336109152,10
+BBU_25,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.49784265,1.90377811,408502.5556947728,4594604.716670955,13
+BBU_26,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.48730748,1.95204351,412516.96598020894,4593385.135593683,10
+BBU_27,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.443218,1.833822,402581.73585818015,4588616.602880437,12
+BBU_28,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.491039,2.031342,419141.49763986765,4593722.229300776,17
+BBU_29,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.469666,2.083211,423446.1469692256,4591302.185482892,14
+BBU_30,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.384644,2.073417,422527.3066540379,4581871.791319945,14
+BBU_31,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.413933,1.926075,410248.0065119391,4585265.648420995,14
+BBU_32,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.410023,2.018542,417971.0065309033,4584739.8607308855,19
+BBU_33,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.56461,2.012167,417634.2225167805,4601908.315980676,28
+BBU_34,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.344307,1.983861,414986.8382091348,4577477.560935597,9
+BBU_35,2,"Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)",,41.510761,2.114944,426142.64099806687,4595836.983438805,16

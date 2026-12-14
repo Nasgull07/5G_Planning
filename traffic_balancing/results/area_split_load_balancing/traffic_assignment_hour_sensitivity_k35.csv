@@ -1,0 +1,6 @@
+time,reference_peak_time,pool_count,rrhs_changed_from_peak,rrhs_changed_pct
+08:00,21:20,35,104,20.8
+13:50,21:20,35,114,22.8
+15:00,21:20,35,113,22.6
+21:00,21:20,35,63,12.6
+21:20,21:20,35,0,0.0

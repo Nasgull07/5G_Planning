@@ -1,0 +1,16 @@
+scenario,distance_bin_km,rrh_count
+"Area split, nearest-pool assignment",0–1,221
+"Area split, nearest-pool assignment",1–2,159
+"Area split, nearest-pool assignment",2–3,66
+"Area split, nearest-pool assignment",3–4,42
+"Area split, nearest-pool assignment",4–5 km,12
+"Area split, traffic balanced",0–1,119
+"Area split, traffic balanced",1–2,223
+"Area split, traffic balanced",2–3,50
+"Area split, traffic balanced",3–4,51
+"Area split, traffic balanced",4–5 km,57
+"Area split, RRH-count balanced",0–1,196
+"Area split, RRH-count balanced",1–2,169
+"Area split, RRH-count balanced",2–3,53
+"Area split, RRH-count balanced",3–4,45
+"Area split, RRH-count balanced",4–5 km,37

@@ -5,4 +5,5 @@ __pycache__/
 venv/
 .DS_Store
 Thumbs.db
-/data/input/osm/*.pbf
+/_shared/data/input/osm/*.pbf
+/_shared/data/processed/scenario_sites.csv
