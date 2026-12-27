@@ -971,10 +971,10 @@ def create_scaled_pool_map(
         axis.add_collection(
             LineCollection(
                 segments[same_area],
-                colors=rrh_colors[same_area],
-                linewidths=0.35,
+                colors="#475569",
+                linewidths=0.65,
                 linestyles="dotted",
-                alpha=0.15,
+                alpha=0.45,
                 zorder=1,
             )
         )
@@ -983,18 +983,18 @@ def create_scaled_pool_map(
             LineCollection(
                 segments[cross_area],
                 colors="#7b3294",
-                linewidths=0.65,
+                linewidths=0.85,
                 linestyles="dashed",
-                alpha=0.55,
+                alpha=0.75,
                 zorder=2,
             )
         )
     axis.scatter(
         coordinates[:, 0] / 1000,
         coordinates[:, 1] / 1000,
-        color="#aeb7c2",
-        s=5,
-        alpha=0.5,
+        color="#334155",
+        s=8,
+        alpha=0.75,
         edgecolors="none",
         rasterized=True,
         zorder=3,
@@ -1032,27 +1032,22 @@ def create_scaled_pool_map(
         pool_table["bbu_area_id"].to_numpy(dtype=int) - 1,
         minlength=2,
     )
-    load_legend_values = sorted({
-        int(pool_loads.min()),
-        int(np.median(pool_loads)),
-        int(pool_loads.max()),
-    })
     legend_handles = [
         Line2D(
             [0],
             [0],
             marker="o",
             linestyle="none",
-            markerfacecolor="#aeb7c2",
+            markerfacecolor="#334155",
             markeredgecolor="none",
-            markersize=4,
-            label="RRHs (background reference)",
+            markersize=5,
+            label="RRHs",
         ),
         Line2D(
             [0],
             [0],
-            color="#8492a3",
-            linewidth=0.6,
+            color="#475569",
+            linewidth=1.2,
             linestyle="dotted",
             label="Same-area assignments",
         ),
@@ -1060,12 +1055,10 @@ def create_scaled_pool_map(
             [0],
             [0],
             color="#7b3294",
-            linewidth=0.8,
+            linewidth=1.2,
             linestyle="dashed",
             label="Cross-area assignments",
         ),
-    ]
-    legend_handles.extend(
         Line2D(
             [0],
             [0],
@@ -1074,14 +1067,10 @@ def create_scaled_pool_map(
             markerfacecolor="black",
             markeredgecolor="white",
             markeredgewidth=0.7,
-            markersize=min(
-                16.0,
-                3.0 + 0.18 * float(np.sqrt(80 + 20 * load**1.5)),
-            ),
-            label=f"Assigned RRHs: {load}",
-        )
-        for load in load_legend_values
-    )
+            markersize=10,
+            label="BBU pool",
+        ),
+    ]
     legend_handles.extend(
         Line2D(
             [0],
