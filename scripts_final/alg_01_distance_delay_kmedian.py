@@ -953,7 +953,7 @@ def generate_map(
         control=True,
     ).add_to(m)
 
-    territory_colors = ["#1f77b4", "#ff7f0e"]
+    territory_colors = ["#d62728", "#1f77b4"]
     for t_idx, terr in enumerate(territories):
         max_km = zone_max_dist_km[t_idx]
         max_us = max_km * RTT_US_PER_KM
@@ -1075,7 +1075,7 @@ def generate_map(
         is_reassigned = bool(row.get("reassigned_for_balance", False))
         folium.PolyLine(
             locations=[[row["latitude"], row["longitude"]], bbu_coords[pool_id]],
-            color="#d62728" if is_cross else pool_colors.get(pool_id, "gray"),
+            color="#7b3294" if is_cross else pool_colors.get(pool_id, "gray"),
             weight=2.0 if (is_cross or is_reassigned) else 1.2,
             opacity=0.75 if (is_cross or is_reassigned) else 0.45,
             dash_array="5, 5" if (is_cross or is_reassigned) else None,

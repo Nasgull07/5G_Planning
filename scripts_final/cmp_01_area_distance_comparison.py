@@ -59,7 +59,7 @@ DEFAULT_BOUNDARY = PROJECT_ROOT / "_shared" / "data" / "input" / "separated_area
 GLOBAL_LIMIT_KM = 4.0
 AREA_LIMITS_KM = (2.0, 5.0)
 CDF_COLORS = ("#2878b5", "#e38b24", "#2a9d68", "#d34e8c", "#7056a8")
-AREA_COLORS = ("#2878b5", "#e38b24")
+AREA_COLORS = ("#c44536", "#2878b5")
 OPTION_COLORS = ("#2878b5", "#e38b24", "#6f58a8")
 
 
@@ -300,6 +300,87 @@ def analyze_scenario(
     return rrh_table, pool_table, pair_table, distances_km, pool_zone_ids
 
 
+def create_area_split_cdf(
+    nearest_data,
+    area_counts,
+    territories,
+    output_path,
+):
+    """Plot nearest-BBU distance CDFs for the proportional two-area split only."""
+    area_shares = area_counts / area_counts.sum() * 100
+    figure, axes = plt.subplots(
+        1,
+        3,
+        figsize=(19, 6),
+        sharey=True,
+        constrained_layout=True,
+    )
+    figure.patch.set_facecolor("#fbfbf8")
+    panel_specs = (("Area 1", 1), ("Area 2", 2), ("All RRHs", 0))
+
+    for axis, (panel_name, area_id) in zip(axes, panel_specs):
+        if area_id:
+            area_index = area_id - 1
+            title = (
+                f"{panel_name}: {territories[area_index]['name']}\n"
+                f"{area_counts[area_index]:,} RRHs ({area_shares[area_index]:.1f}%)"
+            )
+        else:
+            title = f"{panel_name}: {int(area_counts.sum()):,} RRHs"
+
+        for color_index, pool_count in enumerate(POOL_COUNTS):
+            selected = (
+                (nearest_data["pool_count"] == pool_count)
+                & (nearest_data["scenario"] == "Area split, 2/5 km")
+            )
+            if area_id:
+                selected &= nearest_data["rrh_area_id"] == area_id
+            values = np.sort(
+                nearest_data.loc[
+                    selected,
+                    "distance_to_nearest_bbu_km",
+                ].to_numpy(dtype=float)
+            )
+            cumulative = np.arange(1, len(values) + 1) / len(values)
+            axis.step(
+                values,
+                cumulative,
+                where="post",
+                color=CDF_COLORS[color_index],
+                linestyle="-",
+                linewidth=1.8,
+                label=f"K={pool_count}",
+            )
+        axis.set_title(title, loc="left", fontweight="bold")
+        axis.set_xlabel("Distance to nearest BBU pool (km)")
+        axis.set_ylim(0, 1.02)
+        axis.grid(color="#b8c0c8", linestyle="--", linewidth=0.6, alpha=0.6)
+        axis.set_axisbelow(True)
+        for spine in ("top", "right"):
+            axis.spines[spine].set_visible(False)
+
+    axes[0].set_ylabel("Cumulative proportion of RRHs")
+    axes[0].legend(
+        loc="upper left",
+        ncol=1,
+        frameon=True,
+        facecolor="white",
+        fontsize=8,
+    )
+    figure.suptitle(
+        "Nearest-BBU distance CDF: proportional area split (2 km / 5 km)",
+        x=0.04,
+        ha="left",
+        fontsize=15,
+        fontweight="bold",
+    )
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output_path, dpi=220, facecolor=figure.get_facecolor())
+    plt.close(figure)
+    return output_path
+
+
 def create_comparison_cdf(
     nearest_data,
     area_counts,
@@ -463,6 +544,71 @@ def create_option_comparison_chart(summary, output_path):
     axis.grid(axis="y", color="#b8c0c8", linestyle="--", linewidth=0.6, alpha=0.6)
     axis.set_axisbelow(True)
     axis.legend(loc="upper right", frameon=True, facecolor="white")
+    for spine in ("top", "right"):
+        axis.spines[spine].set_visible(False)
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output_path, dpi=220, facecolor=figure.get_facecolor())
+    plt.close(figure)
+    return output_path
+
+
+def create_area_split_load_chart(loads_by_scenario, output_path):
+    """Plot BBU pool RRH load distributions for the proportional two-area split only."""
+    data = [
+        loads_by_scenario[("Area split, 2/5 km", pool_count)]
+        for pool_count in POOL_COUNTS
+    ]
+    positions = list(range(1, len(POOL_COUNTS) + 1))
+
+    figure, axis = plt.subplots(figsize=(11, 6.5), constrained_layout=True)
+    figure.patch.set_facecolor("#fbfbf8")
+    axis.set_facecolor("#fbfbf8")
+    boxes = axis.boxplot(
+        data,
+        positions=positions,
+        widths=0.52,
+        patch_artist=True,
+        showmeans=True,
+        showfliers=True,
+        meanprops={
+            "marker": "D",
+            "markerfacecolor": "white",
+            "markeredgecolor": "#333333",
+            "markersize": 4.5,
+        },
+        medianprops={"color": "#222222", "linewidth": 1.3},
+    )
+    for box in boxes["boxes"]:
+        box.set_facecolor("#e38b24")
+        box.set_alpha(0.68)
+    axis.set_xticks(positions, [str(value) for value in POOL_COUNTS])
+    axis.set_xlabel("Number of BBU pools")
+    axis.set_ylabel("RRHs assigned to nearest BBU")
+    axis.set_title(
+        "BBU load distributions: area split (2 km / 5 km)",
+        loc="left",
+        fontweight="bold",
+    )
+    axis.legend(
+        handles=[
+            Patch(facecolor="#e38b24", alpha=0.68, label="Area split, 2/5 km"),
+            Line2D(
+                [0],
+                [0],
+                marker="D",
+                linestyle="none",
+                markerfacecolor="white",
+                markeredgecolor="#333333",
+                label="Mean",
+            ),
+        ],
+        loc="upper right",
+        frameon=True,
+        facecolor="white",
+    )
+    axis.grid(axis="y", color="#b8c0c8", linestyle="--", linewidth=0.6, alpha=0.6)
+    axis.set_axisbelow(True)
     for spine in ("top", "right"):
         axis.spines[spine].set_visible(False)
     output_path = Path(output_path)
@@ -836,7 +982,7 @@ def create_scaled_pool_map(
         axis.add_collection(
             LineCollection(
                 segments[cross_area],
-                colors="#c44536",
+                colors="#7b3294",
                 linewidths=0.65,
                 linestyles="dashed",
                 alpha=0.55,
@@ -912,7 +1058,7 @@ def create_scaled_pool_map(
         Line2D(
             [0],
             [0],
-            color="#c44536",
+            color="#7b3294",
             linewidth=0.8,
             linestyle="dashed",
             label="Cross-area assignments",
@@ -1297,6 +1443,12 @@ def run_analysis(
         territories,
         output_root / "nearest_bbu_distance_cdf_global4km_vs_area2_5km.png",
     )
+    area_cdf_path = create_area_split_cdf(
+        nearest_data,
+        area_counts,
+        territories,
+        output_root / "nearest_bbu_distance_cdf_area2_5km.png",
+    )
     option_path = create_option_comparison_chart(
         summary,
         output_root / "rrh_connectivity_options_global4km_vs_area2_5km.png",
@@ -1304,6 +1456,10 @@ def run_analysis(
     load_path = create_load_comparison_chart(
         loads_by_scenario,
         output_root / "bbu_load_distribution_global4km_vs_area2_5km.png",
+    )
+    area_load_path = create_area_split_load_chart(
+        loads_by_scenario,
+        output_root / "bbu_load_distribution_area2_5km.png",
     )
     detail_paths = create_detailed_visualizations(
         rrhs,
@@ -1313,8 +1469,10 @@ def run_analysis(
         output_root,
     )
     print(f"CDF comparison: {cdf_path.resolve()}")
+    print(f"Area-split CDF: {area_cdf_path.resolve()}")
     print(f"RRH option comparison: {option_path.resolve()}")
     print(f"Pool load comparison: {load_path.resolve()}")
+    print(f"Area-split pool load: {area_load_path.resolve()}")
     print(f"Detailed pool/RRH plots and scaled maps: {len(detail_paths)} files")
     print(f"Summary: {summary_path.resolve()}")
     print(f"Pair distances: {pair_data_path.resolve()}")
