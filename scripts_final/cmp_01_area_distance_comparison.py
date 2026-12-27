@@ -1010,16 +1010,17 @@ def create_scaled_pool_map(
         zorder=5,
     )
     for index, (easting, northing) in enumerate(pool_positions):
+        short_label = pool_ids[index].replace("BBU_", "B")
         axis.annotate(
-            pool_ids[index],
+            short_label,
             (easting / 1000, northing / 1000),
             xytext=(4, 4),
             textcoords="offset points",
-            fontsize=6,
+            fontsize=8.5,
             fontweight="bold",
             color="black",
             bbox={
-                "boxstyle": "round,pad=0.1",
+                "boxstyle": "round,pad=0.12",
                 "facecolor": "white",
                 "edgecolor": "none",
                 "alpha": 0.85,
@@ -1093,14 +1094,15 @@ def create_scaled_pool_map(
     )
     axis.legend(
         handles=legend_handles,
-        loc="lower right",
+        loc="upper left",
         frameon=True,
         facecolor="white",
         framealpha=0.96,
-        fontsize=7,
+        fontsize=10.5,
     )
-    axis.set_aspect("equal", adjustable="datalim")
-    axis.margins(0.06)
+    axis.set_aspect("equal", adjustable="box")
+    axis.set_xlim(395, 440)
+    axis.margins(y=0.04)
     axis.grid(color="#b8c0c8", linestyle="--", linewidth=0.6, alpha=0.45)
     axis.set_xlabel("Easting (km)")
     axis.set_ylabel("Northing (km)")
@@ -1112,23 +1114,6 @@ def create_scaled_pool_map(
         ha="left",
         fontsize=16,
         fontweight="bold",
-    )
-    figure.text(
-        0.08,
-        0.93,
-        f"{len(rrhs):,} RRHs | Mean assigned distance: "
-        f"{rrh_table.get('assigned_distance_km', rrh_table['distance_to_nearest_bbu_km']).mean():.2f} km | "
-        f"Maximum: "
-        f"{rrh_table.get('assigned_distance_km', rrh_table['distance_to_nearest_bbu_km']).max():.2f} km | "
-        f"Pools by area: {area_counts[0]}/{area_counts[1]}",
-        fontsize=9,
-        color="#4b5563",
-    )
-    axis.set_title(
-        "Star area scales non-linearly with the number of RRHs assigned",
-        loc="left",
-        fontsize=9,
-        color="#64748b",
     )
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
