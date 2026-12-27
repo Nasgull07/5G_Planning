@@ -166,6 +166,13 @@ def load_territories_from_kml(kml_path: Path, transformer: Transformer) -> list[
 
     territories.sort(key=lambda t: t["area_km2"])
 
+    name_map = {
+        "Zona 2 - Barcelona (Badalona, Barcelona y Cornellà)": "A1 - Urban",
+        "Zona 1 - Resto del Área (Vallès, Baix Llobregat y El Prat)": "A2 - Peripheral",
+    }
+    for t in territories:
+        t["name"] = name_map.get(t["name"], t["name"])
+
     if territories[0]["name"] == territories[1]["name"]:
         base_name = territories[0]["name"]
         territories[0]["name"] = f"{base_name}_Inner"

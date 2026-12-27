@@ -420,36 +420,36 @@ def plot_pool_comparison(pool_summary, output_file, hour=DEFAULT_HOUR):
         positions - bar_height / 2,
         pool_summary["traffic_traffic_load_mbph"] / 1_000_000,
         height=bar_height,
-        label="Balanceo por tráfico",
+        label="Traffic balancing",
         color="#2878B5",
     )
     traffic_axis.barh(
         positions + bar_height / 2,
         pool_summary["rrh_count_traffic_load_mbph"] / 1_000_000,
         height=bar_height,
-        label="Balanceo por número de RRH",
+        label="RRH-count balancing",
         color="#F28E2B",
     )
-    traffic_axis.set_title("Carga de tráfico por BBU pool")
-    traffic_axis.set_xlabel("Carga media (TB/h)")
+    traffic_axis.set_title("Traffic load per BBU pool")
+    traffic_axis.set_xlabel("Mean load (TB/h)")
     traffic_axis.legend(loc="lower right")
 
     count_axis.barh(
         positions - bar_height / 2,
         pool_summary["traffic_rrh_count"],
         height=bar_height,
-        label="Balanceo por tráfico",
+        label="Traffic balancing",
         color="#2878B5",
     )
     count_axis.barh(
         positions + bar_height / 2,
         pool_summary["rrh_count_rrh_count"],
         height=bar_height,
-        label="Balanceo por número de RRH",
+        label="RRH-count balancing",
         color="#F28E2B",
     )
-    count_axis.set_title("Número de RRH por BBU pool")
-    count_axis.set_xlabel("RRH asignadas")
+    count_axis.set_title("Number of RRHs per BBU pool")
+    count_axis.set_xlabel("Assigned RRHs")
     count_axis.legend(loc="lower right")
     count_axis.set_yticks(positions)
     count_axis.set_yticklabels(pool_labels)
@@ -460,7 +460,7 @@ def plot_pool_comparison(pool_summary, output_file, hour=DEFAULT_HOUR):
         axis.set_axisbelow(True)
 
     figure.suptitle(
-        f"Comparación de asignaciones a las {hour} (promedio laborable)",
+        f"Assignment comparison at {hour} (weekday mean)",
         fontsize=14,
     )
     figure.tight_layout(rect=(0, 0, 1, 0.98))
@@ -483,7 +483,7 @@ def plot_ranked_pool_loads(pool_summary, output_file, hour=DEFAULT_HOUR):
         marker="o",
         markersize=4,
         linewidth=2,
-        label="Balanceo por tráfico",
+        label="Traffic balancing",
         color="#2878B5",
     )
     axis.plot(
@@ -492,14 +492,14 @@ def plot_ranked_pool_loads(pool_summary, output_file, hour=DEFAULT_HOUR):
         marker="o",
         markersize=4,
         linewidth=2,
-        label="Balanceo por número de RRH",
+        label="RRH-count balancing",
         color="#F28E2B",
     )
     axis.set_title(
-        f"Carga por pool ordenada de mayor a menor ({hour})"
+        f"Pool load ranked from highest to lowest ({hour})"
     )
-    axis.set_xlabel("Rango del BBU pool (1 = mayor carga)")
-    axis.set_ylabel("Carga media (TB/h)")
+    axis.set_xlabel("BBU pool rank (1 = highest load)")
+    axis.set_ylabel("Mean load (TB/h)")
     axis.set_xlim(1, len(ranks))
     axis.grid(alpha=0.25)
     axis.legend()
