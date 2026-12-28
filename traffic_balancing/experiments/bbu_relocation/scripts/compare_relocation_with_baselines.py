@@ -308,6 +308,107 @@ def _plot_pool_comparison(pool_data, pool_ids, output_path):
     return _save_figure(figure, output_path)
 
 
+def _plot_sorted_pool_lines(pool_data, summary, output_path):
+    labels = [label for label, _, _ in BASELINE_SCENARIOS] + [RELOCATED_NAME]
+    colors = [color for _, _, color in BASELINE_SCENARIOS] + [RELOCATED_COLOR]
+    ranks = np.arange(1, POOL_COUNT + 1)
+    figure, axes = plt.subplots(
+        2,
+        1,
+        figsize=(12, 9),
+        sharex=True,
+        constrained_layout=True,
+    )
+    figure.patch.set_facecolor("#fbfbf8")
+
+    for label, color in zip(labels, colors):
+        rows = pool_data.loc[pool_data["algorithm"].eq(label)]
+
+        traffic = np.sort(
+            rows["traffic_gb_per_10min"].to_numpy(dtype=float)[::-1]
+        )[:: -1] * 0.006
+        rrh_count = np.sort(
+            rows["rrh_count"].to_numpy(dtype=int)[::-1]
+        )[:: -1]
+
+        metrics = summary.loc[summary["algorithm"].eq(label)].iloc[0]
+        axes[0].plot(
+            ranks,
+            traffic,
+            color=color,
+            linewidth=2.2,
+            marker="o",
+            markersize=3.5,
+            label=f"{label} (CV {metrics['traffic_cv_pct']:.1f}%)",
+        )
+        axes[1].plot(
+            ranks,
+            rrh_count,
+            color=color,
+            linewidth=2,
+            marker="o",
+            markersize=3,
+            label=label,
+        )
+
+    traffic_mean = float(
+        pool_data.loc[
+            pool_data["algorithm"].eq(labels[0]), "traffic_gb_per_10min"
+        ].mean()
+        * 0.006
+    )
+    rrh_mean = float(
+        pool_data.loc[
+            pool_data["algorithm"].eq(labels[0]), "rrh_count"
+        ].mean()
+    )
+    axes[0].axhline(
+        traffic_mean,
+        color="#333333",
+        linestyle="--",
+        linewidth=1,
+        label=f"Network mean: {traffic_mean:.2f}",
+    )
+    axes[1].axhline(
+        rrh_mean,
+        color="#333333",
+        linestyle="--",
+        linewidth=1,
+        label=f"Mean: {rrh_mean:.1f} RRHs",
+    )
+
+    axes[0].set_ylabel("Peak traffic load (million MB/h)")
+    axes[0].set_title(
+        "Traffic balance: pools sorted from highest to lowest load",
+        loc="left",
+        fontweight="bold",
+    )
+    axes[1].set_ylabel("Assigned RRHs per pool")
+    axes[1].set_title(
+        "RRH-count distribution: pools sorted from highest to lowest",
+        loc="left",
+        fontweight="bold",
+    )
+    axes[1].set_xlabel("Pool rank (35 = lowest)")
+    axes[1].set_xticks(ranks)
+
+    for axis in axes:
+        axis.grid(alpha=0.25)
+        axis.set_axisbelow(True)
+        axis.spines[["top", "right"]].set_visible(False)
+    axes[0].legend(ncol=2, fontsize=8.5, frameon=False)
+    axes[1].legend(ncol=2, fontsize=8.5, frameon=False)
+
+    figure.suptitle(
+        f"Sorted per-pool comparison · K={POOL_COUNT} · peak {PEAK_TIME}",
+        x=0.02,
+        ha="left",
+        fontsize=13,
+        fontweight="bold",
+    )
+    return _save_figure(figure, output_path)
+
+
 def _plot_distance_cdf(solutions, summary, output_path):
     figure, axis = plt.subplots(figsize=(10, 6), constrained_layout=True)
     figure.patch.set_facecolor("#fbfbf8")
@@ -366,6 +467,11 @@ def generate_comparison_figures():
             pool_data,
             pool_ids,
             OUTPUT_DIR / "per_pool_algorithm_comparison_k35.png",
+        ),
+        _plot_sorted_pool_lines(
+            pool_data,
+            summary,
+            OUTPUT_DIR / "sorted_per_pool_algorithm_comparison_k35.png",
         ),
         _plot_distance_cdf(
             solutions,

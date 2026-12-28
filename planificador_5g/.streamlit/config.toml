@@ -1,0 +1,12 @@
+[server]
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#257de0"
+
+[client]
+toolbarMode = "viewer"
