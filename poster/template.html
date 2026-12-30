@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C-RAN planning in metropolitan Barcelona</title>
+<style>
+/* A0 landscape; every length is in real millimetres. Body text is 24 pt, nothing is below 16 pt. */
+@page { size: 1189mm 841mm; margin: 0 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root { --ink: #14212b; --muted: #4c5a66; --hair: #cfd7dd; --blue: #00629b; --pale: #e4f1f9 }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { width: 1189mm; height: 841mm; overflow: hidden; position: relative; background: #fff; color: var(--ink);
+  font: 8.4mm/1.36 "Segoe UI", Arial, sans-serif }
+h1, h2, h3, .figure b { font-family: Bahnschrift, "Segoe UI", Arial, sans-serif; line-height: 1.1 }
+svg { display: block; font-family: "Segoe UI", Arial, sans-serif; overflow: visible }
+svg.map { overflow: hidden; border-radius: 2mm }
+
+header { height: 80mm; padding: 0 30mm; display: flex; align-items: center; justify-content: space-between }
+h1 { font-size: 37mm; font-weight: 700; letter-spacing: -.5mm }
+header p { font-size: 11.5mm; color: var(--muted); margin-top: 1.5mm }
+header img { width: 226mm }
+
+.answer { background: var(--blue); color: #fff; height: 104mm; padding: 0 30mm; display: grid;
+  grid-template-columns: 548mm 1fr; column-gap: 42mm; align-items: center }
+.answer p { font-size: 11.6mm; line-height: 1.34 }
+.answer > div:first-child p + p { margin-top: 4mm; font-weight: 600 }
+.figures p { grid-column: 1 / -1; font-size: 10.4mm; margin-bottom: 5mm }
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 12mm }
+.figure { border-left: .6mm solid #ffffff80; padding-left: 7mm }
+.figure span { display: block; font-size: 9.4mm; line-height: 1.25 }
+.figure b { display: flex; align-items: baseline; gap: 3.5mm; font-size: 27mm; font-weight: 700; margin: 0 0 3mm; white-space: nowrap }
+.figure b small { font-size: 16mm; font-weight: 400; opacity: .85 }
+
+.basics { padding: 10mm 30mm 0; display: grid; grid-template-columns: 409mm 334mm 334mm; column-gap: 26mm }
+h2 { font-size: 15.5mm; font-weight: 700; margin-bottom: 4.5mm }
+h2 + p { margin-bottom: 4mm }
+h3 { font-size: 10mm; font-weight: 700 }
+.two { display: grid; grid-template-columns: 214mm 1fr; column-gap: 13mm }
+dl { display: grid; align-items: baseline; grid-template-columns: 33mm 1fr; row-gap: 2.6mm; margin-top: 6mm; line-height: 1.25 }
+dt { font: 700 11mm/1 Bahnschrift, sans-serif }
+ul.key { list-style: none; display: flex; gap: 9mm; margin-top: 3mm; font-size: 7.6mm }
+ul.key s { display: inline-block; width: 4.6mm; height: 4.6mm; border-radius: 50%; margin-right: 2.2mm }
+.gain { display: flex; align-items: center; gap: 5mm; margin: 6mm 0; font-size: 9.4mm; white-space: nowrap }
+.gain b { font: 700 11mm/1 Bahnschrift, sans-serif }
+.gain i { font-style: normal; text-align: center; line-height: 1.5; background: linear-gradient(var(--ink), var(--ink)) center / 100% .4mm no-repeat }
+.cap { font-size: 7.4mm; color: var(--muted); margin: 0 0 1mm }
+
+.plans { position: absolute; left: 30mm; right: 30mm; top: 443mm }
+.plans > p { margin-bottom: 7mm }
+.compare { display: grid; grid-template-columns: 113mm repeat(4, 241mm); column-gap: 13mm; grid-template-rows: auto auto repeat(4, 22mm); position: relative }
+.compare .side { grid-column: 1; font-size: 7.2mm; line-height: 1.25; align-self: center }
+.compare .side p { color: var(--muted); font-size: 6.9mm }
+.compare .side h3 { font-size: 8.8mm; margin-bottom: .8mm }
+.compare .side[style*="row:2"] h3 { margin-bottom: 3mm }
+.compare .key { margin: 6mm 0 2mm; color: var(--ink) !important }
+.col { grid-row: 1 / -1 }
+.col.best { background: var(--pale); margin: -3mm -5.5mm; border-radius: 3mm }
+.head, .view, .cell { position: relative }
+.head h3 { font-size: 12.5mm; display: flex; align-items: center; gap: 5mm }
+.head p { font-size: 7.6mm; line-height: 1.25; margin: 1.4mm 0 3mm; height: 19mm }
+.tag { font: 600 7mm/1 "Segoe UI", sans-serif; background: var(--blue); color: #fff; padding: 1.7mm 3.4mm 2mm; border-radius: 1.6mm }
+.view { display: flex; gap: 11mm; margin-bottom: 3mm }
+.rule { grid-column: 1 / -1; border-top: .35mm solid var(--hair); position: relative }
+.cell { display: grid; grid-template-columns: 62mm 1fr 20mm; align-items: center; column-gap: 5mm }
+.cell span { font: 400 12.5mm/1 Bahnschrift, sans-serif }
+.cell i { display: block; height: 4.6mm }
+.cell u { display: block; height: 100%; background: #a9b5be; border-radius: 0 1mm 1mm 0 }
+.cell.win span { font-weight: 700 }
+.cell.win u { background: var(--blue) }
+.cell em { font: 600 7.4mm/1 "Segoe UI", sans-serif; color: var(--blue) }
+
+footer { position: absolute; left: 0; right: 0; bottom: 0; height: 101mm; padding: 10mm 30mm 0; color: #fff;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 26mm; background: var(--blue) }
+footer h2 { font-size: 15.5mm; margin-bottom: 3mm }
+footer p { font-size: 10.6mm; line-height: 1.32 }
+footer .src { grid-column: 1 / -1; font-size: 6mm; color: #ffffffd9; align-self: end; padding-bottom: 6mm }
+</style>
+</head>
+<body>
+{{base}}
+<header>
+  <div><h1>C-RAN planning in metropolitan Barcelona</h1><p>Pol Doria, Jolli Cabaluna, Ariel Heredia</p></div>
+  <img src="logos.png" alt="EETAC and Universitat Politècnica de Catalunya">
+</header>
+
+<section class="answer">
+  <div>
+    <p>In a cloud radio access network (C-RAN), antenna sites keep only the radio. Shared pools, reached by fibre, do the signal processing. We placed 35 pools for 500 sites and compared four ways to decide which pool serves each site.</p>
+    <p>Planning for even traffic is the best compromise. It cuts load imbalance by {{cut}} and adds {{extra}} km of fibre per site.</p>
+  </div>
+  <div class="figures">
+    <p>From joining the nearest pool to planning for even traffic</p>
+    <div class="figure"><b><small>{{cv0}} →</small>{{cv1}}</b><span>load imbalance between pools at the network peak</span></div>
+    <div class="figure"><b><small>{{mx0}}× →</small>{{mx1}}×</b><span>load of the busiest pool, against the mean pool</span></div>
+    <div class="figure"><b><small>{{km0}} →</small>{{km1}} km</b><span>the cost: mean fibre from a site to its pool</span></div>
+  </div>
+</section>
+
+<section class="basics">
+  <div>
+    <h2>1. The network we planned</h2>
+    <div class="two">
+      <div>{{map1}}<ul class="key">{{key}}</ul></div>
+      <div>{{diagram}}
+        <dl>
+          <dt>900</dt><dd>km², split into an urban core and a periphery</dd>
+          <dt>500</dt><dd>sites: 400 real, 100 synthetic; 280 with 4G, 220 with 5G</dd>
+          <dt>35</dt><dd>pools, each at an existing site: 18 in the core, 17 outside</dd>
+          <dt>2 / 5</dt><dd>km of fibre at most, core / periphery: up to 20 / 50 µs round trip</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h2>2. Homes and offices peak at different times</h2>
+    <p class="cap">Traffic of a site on a weekday, as a share of its cell’s maximum rate</p>
+    {{profiles}}
+    <p style="margin:4mm 0">Housing density and nearby offices give each site its type. Its demand is the curve above times the cell’s maximum rate: 283 Mb/s in 4G and 1,753 Mb/s in 5G.</p>
+    <p class="cap">Demand of the 500 sites, Gb/s</p>
+    {{network}}
+  </div>
+  <div>
+    <h2>3. That is why sharing a pool saves capacity</h2>
+    <p class="cap">One pool of the even-traffic plan on a weekday, Gb/s</p>
+    {{pool}}
+    <p style="margin-top:5mm">Alone, every site needs capacity for its own peak. A pool only needs capacity for their combined peak.</p>
+    <div class="gain"><b>Multiplexing gain</b><span>=</span><i>sum of site peaks<br>peak of the pool</i><span>=</span><i>{{apart}} Gb/s<br>{{together}} Gb/s</i><span>=</span><b>{{gain}}</b></div>
+    <p>The gain is limited: sites of the same type peak together. Even one pool for all 500 sites would save only {{ceiling}}.</p>
+  </div>
+</section>
+
+<section class="plans">
+  <h2>4. Four goals, four different networks</h2>
+  <p>Same sites, same traffic, same number of pools, same fibre limits. Only the goal changes, and each plan wins only on its own goal. The four winners are the same with 25, 30, 40 and 45 pools.</p>
+  {{compare}}
+</section>
+
+<footer>
+  <div><h2>What we recommend</h2><p>Plan for even traffic. No pool carries more than {{mx1}} times the mean load at the network peak, and pooling still saves {{saved}} of capacity.</p></div>
+  <div><h2>Why not the highest gain?</h2><p>It saves {{saved_mux}}, but it does so by filling a few large pools. The busiest one carries {{mx_mux}} times the mean load, and imbalance rises to {{cv_mux}}.</p></div>
+  <div><h2>Limits of the study</h2><p>Balance is set at 21:20. At {{cv_day_at}}, as offices get busy, imbalance is {{cv_day}}. Traffic is modelled, fibre is a straight line and pools have no capacity limit.</p></div>
+  <p class="src">Data: InfoAntenas (sites), AMB (residential density), © OpenStreetMap contributors (offices and map), Xu et al. 2017 (weekday traffic profiles). Highest-gain assignment after Monteiro 2016. Gb/s are 10-minute averages. CV: standard deviation of pool loads over their mean. The 103 sites outside the AMB density data count as homes.</p>
+</footer>
+</body>
+</html>
