@@ -176,7 +176,11 @@ def planning_page():
             "- **Nearest:** minimises distance; each RRH goes to its closest pool.\n"
             "- **RRH balance:** evens out the number of RRHs per pool.\n"
             "- **Traffic balance:** same pool sites as RRH balance, but evens out peak-time traffic.\n"
-            "- **Traffic + relocation:** also moves pools to other RRHs in their zone. The slowest one."
+            "- **Traffic + relocation:** also moves pools to other RRHs in their zone to improve the balance. Slow.\n"
+            "- **Multiplexing gain:** same pool sites as RRH balance, but groups RRHs that peak at different times. "
+            "It does not try to balance the pools.\n"
+            "- **Multiplexing + relocation:** also moves pools to raise the gain. "
+            "The slowest one, about a minute per K with 500 RRHs."
         )
     a, b, c = st.columns(3)
     a.number_input(f"Maximum distance in {ZONE_NAMES[0]} (km)", 0.1, 100.0, step=0.5, key="limit_0")
@@ -282,6 +286,23 @@ def result_page():
         charts.solution_map(sites, pools, assignments), [charts.pool_loads(pools, method)],
         [charts.distance_cdf(assignments, sites), charts.cv_curve(day)],
     )
+    st.subheader("Multiplexing gain")
+    indicators([
+        ("Multiplexing gain", number(row.mux_gain, 3),
+         "Sum of the peaks of all RRHs, divided by the sum of the peaks of all pools. 1 means no gain."),
+        ("Capacity saved (%)", number(row.capacity_saved_pct, 1),
+         "Capacity avoided by sharing pools, compared with giving each RRH its own peak."),
+        ("Sum of RRH peaks (TB/10 min)", number(pools["rrh_peaks_gb"].sum() / 1000, 1)),
+        ("Sum of pool peaks (TB/10 min)", number(pools["own_peak_gb"].sum() / 1000, 1)),
+    ])
+    ranked = pools.sort_values("mux_gain", ascending=False).set_index("pool", drop=False)
+    name = st.selectbox("Pool to show through the day", ranked.index)
+    load = demand[(assignments["pool"] == name).to_numpy()].sum(axis=0)
+    left, right = st.columns(2)
+    with left:
+        show(charts.pool_savings(pools, method))
+    with right:
+        show(charts.peak_shaving(ranked.loc[name], load, method))
     with st.expander("Tables"):
         st.dataframe(pools, hide_index=True)
         st.dataframe(assignments, hide_index=True)
@@ -289,9 +310,10 @@ def result_page():
 
 def comparison_page():
     st.title("5 · Comparison")
-    st.caption("To decide on K and method: how much balance is gained and what it costs in distance.")
+    st.caption("To decide on K and method: how much balance or multiplexing gain each one gives, and its cost in distance.")
     folder, tables, _ = choose_run()
     show(charts.metrics_by_k(tables["summary"]))
+    show(charts.mux_by_k(tables["summary"]))
     show(charts.tradeoff(tables["summary"]))
 
     others = [f.name for f in runs.folders() if f != folder and runs.status(f)["state"] == "done"]
@@ -314,6 +336,8 @@ def comparison_page():
         "traffic_cv_pct": decimal("Traffic CV (%)", format="%.1f"),
         "max_to_mean_load": decimal("Max/mean", format="%.2f"),
         "max_load_gb": decimal("Max load (GB/10 min)", format="%.0f"),
+        "mux_gain": decimal("Mux. gain", format="%.3f"),
+        "capacity_saved_pct": decimal("Capacity saved (%)", format="%.1f"),
         "rrh_std": decimal("RRH std. dev.", format="%.2f"),
         "rrh_min": "Min RRHs", "rrh_max": "Max RRHs", "over_limit": "Over the limit",
         "single_option": "One option", "peak_time": "Peak time",

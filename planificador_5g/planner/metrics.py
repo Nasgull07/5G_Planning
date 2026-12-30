@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from .placement import TOLERANCE_M, coefficient_of_variation
+from .placement import TOLERANCE_M, coefficient_of_variation, load_through_day, peaks_by_pool
 from .scenario import TIMES, project
 
 
@@ -18,6 +18,9 @@ def describe(sites, demand, limits_km, k, method, pools, assigned):
     peak = int(np.argmax(demand.sum(axis=0)))
     load = np.bincount(assigned, weights=demand[:, peak], minlength=k)
     count = np.bincount(assigned, minlength=k)
+    # Multiplexing gain: capacity if each RRH had its own peak, over the capacity its pool really needs.
+    rrh_peaks, pool_peaks = peaks_by_pool(assigned, demand, k)
+    gain = rrh_peaks.sum() / pool_peaks.sum()
     names = np.array([f"BBU_{number:02d}" for number in range(1, k + 1)])
 
     summary = {
@@ -29,6 +32,8 @@ def describe(sites, demand, limits_km, k, method, pools, assigned):
         "traffic_cv_pct": coefficient_of_variation(load),
         "max_to_mean_load": load.max() / load.mean(),
         "max_load_gb": load.max(),
+        "mux_gain": gain,
+        "capacity_saved_pct": (1 - 1 / gain) * 100,
         "rrh_std": count.std(),
         "rrh_min": count.min(),
         "rrh_max": count.max(),
@@ -42,6 +47,8 @@ def describe(sites, demand, limits_km, k, method, pools, assigned):
         "zone": host["zone"].to_numpy(), "site_id": host["rrh_id"].to_numpy(),
         "latitude": host["latitude"].to_numpy(), "longitude": host["longitude"].to_numpy(),
         "rrh_count": count, "peak_load_gb": load,
+        "rrh_peaks_gb": rrh_peaks, "own_peak_gb": pool_peaks,
+        "mux_gain": np.divide(rrh_peaks, pool_peaks, out=np.full(k, np.nan), where=pool_peaks > 0),
     })
     assignment_table = pd.DataFrame({
         "k": k, "method": method, "rrh_id": sites["rrh_id"], "pool": names[assigned],
@@ -52,7 +59,5 @@ def describe(sites, demand, limits_km, k, method, pools, assigned):
 
 def cv_through_day(assignments, demand):
     """Traffic CV between pools at each 10-minute step; rows of both inputs are aligned."""
-    codes = pd.factorize(assignments["pool"])[0]
-    loads = np.zeros((codes.max() + 1, demand.shape[1]))
-    np.add.at(loads, codes, demand)
-    return coefficient_of_variation(loads)
+    codes, names = pd.factorize(assignments["pool"])
+    return coefficient_of_variation(load_through_day(codes, demand, len(names)))

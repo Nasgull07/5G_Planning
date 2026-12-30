@@ -9,11 +9,11 @@ from .scenario import CATEGORIES, TIMES, ZONE_NAMES, load_polygons
 
 INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
-RED, NEUTRAL = "#ec4647", "#efefef"
-METHOD_COLORS = dict(zip(METHODS, (BLUE, ORANGE, AQUA, YELLOW)))
+RED, NEUTRAL, PURPLE, MAGENTA = "#ec4647", "#efefef", "#8e44ad", "#d6409f"
+METHOD_COLORS = dict(zip(METHODS, (BLUE, ORANGE, AQUA, YELLOW, PURPLE, MAGENTA)))
 CATEGORY_COLORS = dict(zip(CATEGORIES, (BLUE, ORANGE, AQUA)))
 CATEGORY_LABELS = {"Residential": "Residential", "Office": "Office", "Mixed": "Mixed"}
-MARKERS = ("circle", "diamond", "square", "triangle-up")
+MARKERS = ("circle", "diamond", "square", "triangle-up", "star", "cross")
 
 
 def _style(figure, title, height=360, **layout):
@@ -233,7 +233,7 @@ def distance_cdf(assignments, sites):
             annotation_position="bottom left",
         )
     return _style(
-        figure, "Distance from RRHs to their pool", xaxis={"title": "km", "rangemode": "tozero"},
+        figure, "Distance from RRHs to their pool", height=400, xaxis={"title": "km", "rangemode": "tozero"},
         yaxis={"title": "% of RRHs", "range": [0, 102]},
     )
 
@@ -247,9 +247,44 @@ def cv_curve(series):
             hovertemplate="%{y:.1f}%",
         )
     return _style(
-        figure, "Traffic imbalance between pools through the day", hovermode="x unified",
+        figure, "Traffic imbalance between pools through the day", height=400, hovermode="x unified",
         xaxis={"nticks": 9}, yaxis={"title": "CV (%), lower is better", "rangemode": "tozero"},
-        margin_t=90,
+        margin_t=115,
+    )
+
+
+def pool_savings(pools, method):
+    """Capacity each pool saves because its RRHs do not all peak at once."""
+    pools = pools.sort_values("mux_gain", ascending=False)
+    figure = go.Figure(go.Bar(
+        x=pools["pool"], y=(1 - 1 / pools["mux_gain"]) * 100, customdata=pools[["mux_gain", "rrh_count"]],
+        marker={"color": METHOD_COLORS[method], "cornerradius": 4},
+        hovertemplate="<b>%{x}</b><br>%{y:.1f}% saved (gain %{customdata[0]:.3f})<br>%{customdata[1]} RRHs<extra></extra>",
+    ))
+    figure = _style(
+        figure, "Capacity saved in each pool", showlegend=False, bargap=0.25,
+        yaxis={"title": "%", "rangemode": "tozero"},
+    )
+    return figure.update_xaxes(showgrid=False, tickangle=-90, tickfont={"size": 9})
+
+
+def peak_shaving(pool, load, method):
+    """Load of one pool through the day against the sum of the separate peaks of its RRHs."""
+    figure = go.Figure(go.Scatter(
+        x=TIMES, y=load, line={"color": METHOD_COLORS[method], "width": 2}, fill="tozeroy",
+        hovertemplate="%{x}: %{y:,.0f} GB/10 min<extra></extra>",
+    ))
+    for value, label, dash, position in (
+        (pool["rrh_peaks_gb"], "Sum of RRH peaks", "dash", "top left"),
+        (pool["own_peak_gb"], "Pool peak", "dot", "bottom left"),
+    ):
+        figure.add_hline(
+            y=value, line={"color": INK, "width": 1.5, "dash": dash}, annotation_position=position,
+            annotation={"text": f"{label}: {value:,.0f}", "font": {"color": INK}},
+        )
+    return _style(
+        figure, f"{pool['pool']} through the day", showlegend=False, xaxis={"nticks": 9},
+        yaxis={"title": "GB/10 min", "range": [0, pool["rrh_peaks_gb"] * 1.15]},
     )
 
 
@@ -263,6 +298,19 @@ METRICS = {
 }
 
 
+def _add_method_lines(figure, summary, column, decimals=2, **where):
+    for method, marker in zip(METHODS, MARKERS):
+        rows = summary[summary["method"] == method].sort_values("k")
+        if rows.empty:
+            continue
+        figure.add_scatter(
+            x=rows["k"], y=rows[column], name=METHODS[method], legendgroup=method,
+            mode="lines+markers", line={"color": METHOD_COLORS[method], "width": 2},
+            marker={"size": 9, "symbol": marker, "line": {"color": "#ffffff", "width": 1.5}},
+            hovertemplate=f"K=%{{x}}: %{{y:.{decimals}f}}<extra>{METHODS[method]}</extra>", **where,
+        )
+
+
 def metrics_by_k(summary):
     """The four figures of merit against K. Lower is better in all of them."""
     figure = make_subplots(
@@ -270,17 +318,7 @@ def metrics_by_k(summary):
         subplot_titles=[f"{name} ({unit})" for name, unit in METRICS.values()],
     )
     for index, column in enumerate(METRICS):
-        for method, marker in zip(METHODS, MARKERS):
-            rows = summary[summary["method"] == method].sort_values("k")
-            if rows.empty:
-                continue
-            figure.add_scatter(
-                x=rows["k"], y=rows[column], name=METHODS[method], legendgroup=method, showlegend=index == 0,
-                mode="lines+markers", line={"color": METHOD_COLORS[method], "width": 2},
-                marker={"size": 9, "symbol": marker, "line": {"color": "#ffffff", "width": 1.5}},
-                hovertemplate="K=%{x}: %{y:.2f}<extra>" + METHODS[method] + "</extra>",
-                row=index // 2 + 1, col=index % 2 + 1,
-            )
+        _add_method_lines(figure, summary, column, showlegend=index == 0, row=index // 2 + 1, col=index % 2 + 1)
     figure.update_xaxes(tickvals=sorted(summary["k"].unique()))
     figure.update_yaxes(rangemode="tozero")
     for col in (1, 2):
@@ -289,19 +327,33 @@ def metrics_by_k(summary):
     return figure.update_layout(legend_y=1.05, margin_t=100)
 
 
+def mux_by_k(summary):
+    """Multiplexing gain of the whole network against K."""
+    figure = go.Figure()
+    _add_method_lines(figure, summary, "mux_gain", decimals=3)
+    return _style(
+        figure, "Multiplexing gain (higher is better, 1 means no gain)",
+        xaxis={"title": "Number of pools (K)", "tickvals": sorted(summary["k"].unique())},
+        yaxis={"title": "Gain", "range": [1, 1 + (summary["mux_gain"].max() - 1) * 1.15]}, showlegend=True,
+    )
+
+
 def tradeoff(summary):
     """Distance against imbalance as K grows, one panel per method over the rest in grey."""
     methods = [method for method in METHODS if method in set(summary["method"])]
+    cols = min(3, len(methods))
+    rows_needed = -(-len(methods) // cols)
     figure = make_subplots(
-        rows=1, cols=len(methods), shared_xaxes="all", shared_yaxes="all", horizontal_spacing=0.03,
-        subplot_titles=[METHODS[method] for method in methods],
+        rows=rows_needed, cols=cols, shared_xaxes="all", shared_yaxes="all", horizontal_spacing=0.03,
+        vertical_spacing=0.12, subplot_titles=[METHODS[method] for method in methods],
     )
-    for col, method in enumerate(methods, start=1):
+    for index, method in enumerate(methods):
+        cell = {"row": index // cols + 1, "col": index % cols + 1}
         own = summary["method"] == method
         rest, rows = summary[~own], summary[own].sort_values("k")
         figure.add_scatter(
             x=rest["mean_distance_km"], y=rest["traffic_cv_pct"], mode="markers", hoverinfo="skip",
-            marker={"size": 7, "color": "#d0d0d0"}, row=1, col=col,
+            marker={"size": 7, "color": "#d0d0d0"}, **cell,
         )
         figure.add_scatter(
             x=rows["mean_distance_km"], y=rows["traffic_cv_pct"], mode="lines+markers+text",
@@ -310,10 +362,10 @@ def tradeoff(summary):
             textposition="top center", textfont={"color": INK, "size": 11}, customdata=rows["k"],
             line={"color": METHOD_COLORS[method], "width": 1.5},
             marker={"size": 11, "color": METHOD_COLORS[method], "line": {"color": "#ffffff", "width": 2}},
-            hovertemplate="K=%{customdata}<br>%{x:.2f} km · CV %{y:.1f}%<extra></extra>", row=1, col=col,
+            hovertemplate="K=%{customdata}<br>%{x:.2f} km · CV %{y:.1f}%<extra></extra>", **cell,
         )
-        figure.update_xaxes(title_text="Mean distance (km)", row=1, col=col)
+    figure.update_xaxes(title_text="Mean distance (km)", row=rows_needed)
     figure.update_yaxes(title_text="Traffic CV (%)", col=1)
     return _style(
-        figure, "Distance against imbalance (bottom left is best)", height=420, showlegend=False
+        figure, "Distance against imbalance (bottom left is best)", height=90 + 310 * rows_needed, showlegend=False
     )

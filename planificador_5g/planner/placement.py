@@ -15,6 +15,8 @@ METHODS = {
     "rrh_count": "RRH balance",
     "traffic": "Traffic balance",
     "relocated": "Traffic + relocation",
+    "mux": "Multiplexing gain",
+    "mux_relocated": "Multiplexing + relocation",
 }
 TOLERANCE_M = 1e-6
 
@@ -323,22 +325,101 @@ def refine_by_traffic(dist, limits, load, id_rank, assigned, max_sweeps=10):
     return assigned
 
 
+def assign_by_multiplexing(dist, limits, demand, id_rank):
+    """Maximise Multiplexing Gain (Monteiro 2016, fig. 3.8): group RRHs whose peaks do not coincide.
+
+    The pool with the lowest gain takes the RRH that raises it most, until no pool improves;
+    each RRH left then joins the pool where the gain ends up highest.
+    """
+    feasible = dist <= limits[:, None] + TOLERANCE_M
+    options = feasible.sum(axis=1)
+    peaks, k = demand.max(axis=1), dist.shape[1]
+    profile = np.zeros((k, demand.shape[1]), dtype=demand.dtype)
+    peak_sum, gain = np.zeros(k, dtype=demand.dtype), np.zeros(k)
+    assigned = np.full(len(dist), -1)
+
+    def trial(rrhs, pools):
+        pool_peaks = (profile[pools] + demand[rrhs]).max(axis=1)
+        return ((peak_sum[pools] + peaks[rrhs]) / pool_peaks).round(12), pool_peaks
+
+    def add(rrh, pool):
+        assigned[rrh] = pool
+        profile[pool] += demand[rrh]
+        peak_sum[pool] += peaks[rrh]
+        gain[pool] = peak_sum[pool] / profile[pool].max()
+
+    for rrh in np.flatnonzero(options == 1):
+        add(rrh, np.argmax(feasible[rrh]))
+
+    is_open = np.ones(k, dtype=bool)
+    while True:
+        waiting = feasible & (assigned < 0)[:, None]
+        count = waiting.sum(axis=0)
+        is_open &= count > 0
+        if not is_open.any():
+            break
+        pool = min(np.flatnonzero(is_open), key=lambda p: (gain[p], count[p]))
+        rrhs = np.flatnonzero(waiting[:, pool])
+        gains, _ = trial(rrhs, [pool])
+        best = np.lexsort((-peaks[rrhs], dist[rrhs, pool], -gains))[0]
+        if gains[best] > gain[pool] + 1e-12:
+            add(rrhs[best], pool)
+        else:
+            is_open[pool] = False
+
+    for rrh in _traffic_order(dist, options, peaks, id_rank):
+        if assigned[rrh] < 0:
+            pools = np.flatnonzero(feasible[rrh])
+            gains, pool_peaks = trial([rrh], pools)
+            add(rrh, pools[np.lexsort((dist[rrh, pools], pool_peaks, -gains))[0]])
+    return assigned
+
+
 def coefficient_of_variation(loads):
     """Population CV in %, along the first axis."""
     return np.std(loads, axis=0) / np.mean(loads, axis=0) * 100
 
 
-def relocate_pools(D, zones, limits, load, id_rank, pools, on_step=lambda: None, max_sweeps=10):
-    """Move pools to other RRH sites of their zone while the traffic CV improves."""
-    k = len(pools)
+def load_through_day(assigned, demand, k):
+    """Traffic of each pool at each 10-minute step, shape (K, 144)."""
+    loads = np.zeros((k, demand.shape[1]))
+    np.add.at(loads, assigned, demand)
+    return loads
 
+
+def peaks_by_pool(assigned, demand, k):
+    """Sum of the separate peaks of each pool's RRHs, and the peak of the pool itself."""
+    rrh_peaks = np.bincount(assigned, weights=demand.max(axis=1), minlength=k)
+    return rrh_peaks, load_through_day(assigned, demand, k).max(axis=1)
+
+
+def _traffic_score(limits, load, id_rank, k):
+    def score(dist):
+        assigned = assign_by_traffic(dist, limits, load, id_rank)
+        loads = np.bincount(assigned, weights=load, minlength=k)
+        return assigned, coefficient_of_variation(loads), loads
+    return score
+
+
+def _multiplexing_score(limits, demand, id_rank, k):
+    def score(dist):
+        assigned = assign_by_multiplexing(dist, limits, demand, id_rank)
+        rrh_peaks, pool_peaks = peaks_by_pool(assigned, demand, k)
+        # An empty pool counts as gain 0, so it is the first one to be moved.
+        return assigned, -rrh_peaks.sum() / pool_peaks.sum(), -rrh_peaks / np.maximum(pool_peaks, 1)
+    return score
+
+
+def relocate_pools(D, zones, limits, id_rank, pools, score, tolerance, max_sweeps, on_step=lambda: None):
+    """Move pools to other RRH sites of their zone while the score goes down.
+
+    `score` takes the RRH-to-pool distances and returns the assignment, its score and how badly each
+    pool does. The worst pools move first; equal scores are settled by the shorter mean distance.
+    """
     def evaluate(sites):
         dist = D[:, sites]
-        assigned = assign_by_traffic(dist, limits, load, id_rank)
-        if assigned is None:
-            return None
-        loads = np.bincount(assigned, weights=load, minlength=k)
-        return coefficient_of_variation(loads), dist[np.arange(len(D)), assigned].mean(), loads
+        assigned, value, badness = score(dist)
+        return value, dist[np.arange(len(D)), assigned].mean(), badness
 
     by_id = np.argsort(id_rank)
     pools = pools.copy()
@@ -357,8 +438,8 @@ def relocate_pools(D, zones, limits, load, id_rank, pools, on_step=lambda: None,
                 trial_pools = pools.copy()
                 trial_pools[i] = site
                 trial = evaluate(trial_pools)
-                if trial[0] < best[0] - 1e-5 or (
-                    abs(trial[0] - best[0]) <= 1e-5 and trial[1] < best[1] - 1e-3
+                if trial[0] < best[0] - tolerance or (
+                    abs(trial[0] - best[0]) <= tolerance and trial[1] < best[1] - 1e-3
                 ):
                     best_site, best = site, trial
             if best_site != pools[i]:
@@ -370,14 +451,15 @@ def relocate_pools(D, zones, limits, load, id_rank, pools, on_step=lambda: None,
 
 # ---------------------------------------------------------------- entry point
 
-def solve(xy, zones, limits_km, load, ids, k, methods, balance_weight=150.0, on_step=lambda message: None):
+def solve(xy, zones, limits_km, demand, ids, k, methods, balance_weight=150.0, on_step=lambda message: None):
     """Yield (method, pools, assigned) for each requested method, in METHODS order."""
     D = np.linalg.norm(xy[:, None] - xy[None], axis=2)
     limits = np.asarray(limits_km, dtype=float)[zones] * 1000
     quotas = zone_quotas(zones, k)
     id_rank = np.argsort(np.argsort(np.asarray(ids, dtype=str), kind="stable"))
     # Whole kB: sums are exact, so ties between equal pools never depend on rounding noise.
-    load = np.rint(np.asarray(load) * 1e6).astype(np.int64)
+    demand = np.rint(np.asarray(demand) * 1e6).astype(np.int64)
+    load = demand[:, demand.sum(axis=0).argmax()]
 
     def in_order(pools):
         return pools[np.lexsort((id_rank[pools], zones[pools]))]
@@ -387,9 +469,9 @@ def solve(xy, zones, limits_km, load, ids, k, methods, balance_weight=150.0, on_
         pools = in_order(place_pools(D, zones, quotas, limits))
         yield "nearest", pools, np.argmin(D[:, pools], axis=1)
 
-    if not {"rrh_count", "traffic", "relocated"} & set(methods):
+    if not set(methods) - {"nearest"}:
         return
-    # The three balanced methods share the same starting sites.
+    # The other methods share the same starting sites.
     on_step(f"K={k} · {METHODS['rrh_count']}")
     pools = in_order(place_pools(D, zones, quotas, limits, balance_weight))
     if "rrh_count" in methods:
@@ -400,8 +482,21 @@ def solve(xy, zones, limits_km, load, ids, k, methods, balance_weight=150.0, on_
             continue
         message = f"K={k} · {METHODS[method]}"
         on_step(message)
+        sites = pools
         if method == "relocated":
-            pools = relocate_pools(D, zones, limits, load, id_rank, pools, lambda: on_step(message))
-        dist = D[:, pools]
+            score = _traffic_score(limits, load, id_rank, k)
+            sites = relocate_pools(D, zones, limits, id_rank, pools, score, 1e-5, 10, lambda: on_step(message))
+        dist = D[:, sites]
         assigned = assign_by_traffic(dist, limits, load, id_rank)
-        yield method, pools, refine_by_traffic(dist, limits, load, id_rank, assigned)
+        yield method, sites, refine_by_traffic(dist, limits, load, id_rank, assigned)
+
+    for method in ("mux", "mux_relocated"):
+        if method not in methods:
+            continue
+        message = f"K={k} · {METHODS[method]}"
+        on_step(message)
+        sites = pools
+        if method == "mux_relocated":
+            score = _multiplexing_score(limits, demand, id_rank, k)
+            sites = relocate_pools(D, zones, limits, id_rank, pools, score, 1e-9, 3, lambda: on_step(message))
+        yield method, sites, assign_by_multiplexing(D[:, sites], limits, demand, id_rank)

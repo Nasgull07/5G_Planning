@@ -118,7 +118,6 @@ def execute(folder):
     planning = config["planning"]
     sites = add_traffic(build_scenario(**config["scenario"]), **config["traffic"])
     demand = demand_gb(sites)
-    peak_load = demand[:, demand.sum(axis=0).argmax()]
 
     results, skipped = [], []
     pool_counts = sorted(set(planning["pool_counts"]))
@@ -132,7 +131,7 @@ def execute(folder):
 
         try:
             for method, pools, assigned in solve(
-                project(sites), sites["zone"].to_numpy(), planning["limits_km"], peak_load,
+                project(sites), sites["zone"].to_numpy(), planning["limits_km"], demand,
                 sites["rrh_id"], k, planning["methods"], planning["balance_weight"], on_step,
             ):
                 results.append(describe(sites, demand, planning["limits_km"], k, method, pools, assigned))
